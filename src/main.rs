@@ -7,7 +7,14 @@ fn list_directory(path: &Path) -> std::io::Result<()> {
         let entry = entry?;
         let name = entry.file_name();
 
-        println!("{}", name.to_string_lossy());
+        let file_type = entry.file_type()?;
+        if file_type.is_dir() {
+            println!("[DIR] {}", name.to_string_lossy());
+        } else if file_type.is_file() {
+            println!("[FILE] {}", name.to_string_lossy());
+        } else {
+            println!("[OTHER] {}", name.to_string_lossy())
+        }
     }
 
     Ok(())
