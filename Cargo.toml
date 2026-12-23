@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 jiff = "1.1.1"
+junkyard = "0.1.0"

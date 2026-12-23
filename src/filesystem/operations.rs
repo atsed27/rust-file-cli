@@ -5,6 +5,7 @@ use ::std::fs::OpenOptions;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
+use std::process::Command;
 
 pub fn list_directory(path: &Path) -> std::io::Result<Vec<FileInfo>> {
     let entries = fs::read_dir(path)?;
@@ -84,10 +85,26 @@ pub fn dir_remove(path: &Path) -> std::io::Result<()> {
     fs::remove_dir(path)?;
     Ok(())
 }
+pub fn move_to_trash(path: &Path) -> std::io::Result<()> {
+    junkyard::discard(path)
+        .map(|_| ())
+        .map_err(std::io::Error::other)
+}
 
 pub fn reading_file(path: &Path) -> std::io::Result<String> {
     let content = fs::read_to_string(path)?;
     Ok(content)
+}
+pub fn reading_pdf(path: &Path) -> std::io::Result<String> {
+    let output = Command::new("pdftotext").arg(path).arg("-").output()?;
+
+    if !output.status.success() {
+        return Err(std::io::Error::other(
+            String::from_utf8_lossy(&output.stderr).to_string(),
+        ));
+    }
+
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
 pub fn get_file_info(path: &Path) -> std::io::Result<FileInfo> {

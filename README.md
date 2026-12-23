@@ -1,53 +1,96 @@
 # rfile
 
-A small file manager written in Rust, for learning filesystem operations with `std::fs`.
+A small command-line file manager written in Rust, for learning filesystem operations with `std::fs`.
 
-> **Status:** early stage. `rfile` does not take command-line arguments yet. `main.rs` runs a fixed demo of each operation.
+> **Status:** early stage. Errors are printed to standard output, and the exit code is always 0, even when a command fails.
 
 ## Features
 
 - List a directory with permissions, type, name, size and modification time
+- Show information about a single file or directory
 - Create files and directories
-- Rename files
-- Remove files and empty directories
-- Read a text file
-- Get information about a single file
+- Rename or move files and directories
+- Read text files, and extract text from PDFs
+- Move files and directories to the system trash
+- Permanently delete files and empty directories
 
 ## Requirements
 
 - Rust 1.85 or newer (2024 edition)
 - Linux, macOS or another Unix-like system (file permissions use `std::os::unix`)
+- `pdftotext`, only for the `read_pdf` command. It is part of Poppler: install `poppler-utils` on Fedora, Debian or Ubuntu, or `poppler` with Homebrew.
 
 ## Getting started
 
 ```bash
 git clone https://github.com/atsed27/rust-file-cli.git
 cd rust-file-cli
-cargo run
+cargo build
+cargo run -- list .
 ```
 
-Run it from the project root, because the demo uses relative paths. It will:
+To use `rfile` as a command from any directory, install it:
 
-1. List the current directory
-2. Create `./dani` and `./dani/daniel.txt`
-3. Rename that file to `./dani/lap.txt`, then delete it
-4. Try to remove `./daniel`, which fails while the directory contains files
-5. Print the content and details of `./daniel/lap.txt`
+```bash
+cargo install --path .
+rfile list .
+```
 
-The demo leaves `./dani` behind, so later runs report that the directory already exists and then continue.
-
-Directory entries are printed in this format, with times in UTC:
+## Usage
 
 ```text
-rw-r--r-- [FILE] Cargo.toml 98 bytes 2026-01-15 10:30:00
-rwxr-xr-x  [DIR] src 4096 bytes 2026-01-15 10:30:00
+rfile <command> <path> [new_path]
+```
+
+| Command | Description |
+| --- | --- |
+| `list <path>` | List the entries in a directory |
+| `info <path>` | Show name, size, modification time and permissions |
+| `read <path>` | Print a UTF-8 text file |
+| `read_pdf <path>` | Print the text of a PDF |
+| `create <path>` | Create an empty file; fails if it already exists |
+| `mkdir <path>` | Create a directory; the parent must exist |
+| `rename <path> <new_path>` | Rename or move; an existing file at `new_path` is overwritten |
+| `trash <path>` | Move a file or directory to the system trash |
+| `delete <path>` | Permanently delete a file |
+| `rmdir <path>` | Permanently delete an empty directory |
+
+Every command needs a path, so use `rfile list .` for the current directory.
+
+### Examples
+
+```console
+$ rfile mkdir notes
+Directory created successfully: notes
+
+$ rfile create notes/todo.txt
+File created successfully: notes/todo.txt
+
+$ rfile rename notes/todo.txt notes/done.txt
+Renamed successfully: notes/todo.txt -> notes/done.txt
+
+$ rfile trash notes/done.txt
+Moved to Trash successfully: notes/done.txt
+```
+
+`list` prints one entry per line, with times in UTC:
+
+```console
+$ rfile list .
+Directory listing: .
+
+rw-r--r--  [FILE]     Cargo.toml                      110 bytes  2026-12-23 13:05:11
+rwxr-xr-x  [DIR]      src                              40 bytes  2026-12-23 13:08:08
 ```
 
 ## Project structure
 
 ```text
 src/
-├── main.rs             # Demo of all operations
+├── main.rs             # Reads the command-line arguments
+├── cli/
+│   ├── mod.rs          # Module exports
+│   └── commands.rs     # Runs each command and prints the result
 └── filesystem/
     ├── mod.rs          # Module exports
     ├── operations.rs   # File and directory operations
@@ -55,21 +98,7 @@ src/
     └── types.rs        # FileInfo and FileType
 ```
 
-## Operations
-
-All functions take `&Path` arguments and return `std::io::Result`.
-
-| Function | Description |
-| --- | --- |
-| `list_directory(path)` | Returns a `Vec<FileInfo>` for the entries in a directory |
-| `get_file_info(path)` | Returns `FileInfo` for one path (follows symlinks) |
-| `reading_file(path)` | Returns the content of a UTF-8 text file |
-| `create_file(path)` | Creates an empty file; fails if it already exists |
-| `create_dirctory(path)` | Creates a directory; the parent must exist |
-| `file_rename(old_path, new_path)` | Renames or moves a file |
-| `file_remove(path)` | Deletes a file |
-| `dir_remove(path)` | Deletes an empty directory |
-
 ## Dependencies
 
 - [jiff](https://crates.io/crates/jiff) for formatting timestamps
+- [junkyard](https://crates.io/crates/junkyard) for moving files to the system trash
