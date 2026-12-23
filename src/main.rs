@@ -1,8 +1,8 @@
 use std::path::Path;
 mod filesystem;
-use filesystem::{FileType, create_dirctory, create_file, list_directory};
+use filesystem::{FileType, create_dirctory, create_file, list_directory, reading_file};
 
-use crate::filesystem::{dir_remove, file_remove, file_rename};
+use crate::filesystem::{dir_remove, file_remove, file_rename, get_file_info};
 // use filesystem::operations::list_directory;
 // use filesystem::types::FileType;
 fn main() {
@@ -69,6 +69,24 @@ fn main() {
     let delete_dir = Path::new("./daniel");
     match dir_remove(delete_dir) {
         Ok(()) => println!("remove dir"),
-        Err(err) => println!("dirctory canr remove {:?}", err),
+        Err(err) => println!("dirctory  can't remove {:?}", err),
+    }
+
+    //reading file contet man
+    let file_read = Path::new("./daniel/lap.txt");
+
+    match reading_file(file_read) {
+        Ok(content) => println!("File content:\n{content}"),
+        Err(err) => println!("Can't read file: {err}"),
+    }
+
+    //get file info man
+    let file_info = Path::new("./daniel/lap.txt");
+    match get_file_info(file_info) {
+        Ok(data) => println!(
+            " this file data {}  size {} {} {}",
+            data.name, data.size, data.modified_date, data.permissons
+        ),
+        Err(err) => println!("get error {:?}", err),
     }
 }

@@ -84,3 +84,48 @@ pub fn dir_remove(path: &Path) -> std::io::Result<()> {
     fs::remove_dir(path)?;
     Ok(())
 }
+
+pub fn reading_file(path: &Path) -> std::io::Result<String> {
+    let content = fs::read_to_string(path)?;
+    Ok(content)
+}
+
+pub fn get_file_info(path: &Path) -> std::io::Result<FileInfo> {
+    let name = path
+        .file_name()
+        .unwrap_or(path.as_os_str())
+        .to_string_lossy()
+        .into_owned();
+    let file_metadata = fs::metadata(path)?;
+
+    let entry_type = file_metadata.file_type();
+
+    let file_type = if entry_type.is_file() {
+        FileType::File
+    } else if entry_type.is_dir() {
+        FileType::Directory
+    } else if entry_type.is_symlink() {
+        FileType::Symlink
+    } else {
+        FileType::Other
+    };
+
+    let size = file_metadata.len();
+    let modified = file_metadata.modified()?;
+    let timestamp =
+        jiff::Timestamp::try_from(modified).map_err(|error| std::io::Error::other(error))?;
+    let formatted = timestamp.strftime("%Y-%m-%d %H:%M:%S").to_string();
+
+    let mode = file_metadata.permissions().mode();
+    let permission = mode & 0o777;
+    let permission_format = permissions::format_permissions(permission);
+
+    let file_info = FileInfo {
+        name: name,
+        file_type: file_type,
+        size,
+        modified_date: formatted,
+        permissons: permission_format,
+    };
+    Ok(file_info)
+}
