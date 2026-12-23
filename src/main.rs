@@ -7,7 +7,7 @@ use crate::filesystem::{dir_remove, file_remove, file_rename, get_file_info};
 // use filesystem::types::FileType;
 fn main() {
     let path = Path::new("./");
-    println!("path {:?}", path);
+    println!("Directory listing: {}\n", path.display());
 
     match list_directory(path) {
         Ok(files) => {
@@ -15,78 +15,78 @@ fn main() {
                 match file.file_type {
                     FileType::Directory => {
                         println!(
-                            "{}  [DIR] {} {} bytes {}",
-                            file.permissons, file.name, file.size, file.modified_date
+                            "{}  {:<9}  {:<24} {:>10} bytes  {}",
+                            file.permissons, "[DIR]", file.name, file.size, file.modified_date
                         );
                     }
                     FileType::File => {
                         println!(
-                            "{} [FILE] {} {} bytes {}",
-                            file.permissons, file.name, file.size, file.modified_date
+                            "{}  {:<9}  {:<24} {:>10} bytes  {}",
+                            file.permissons, "[FILE]", file.name, file.size, file.modified_date
                         );
                     }
                     FileType::Symlink => {
-                        println!("{}  [SYMLINK] {}", file.permissons, file.name);
+                        println!("{}  {:<9}  {}", file.permissons, "[SYMLINK]", file.name);
                     }
                     FileType::Other => {
-                        println!("{} [OTHER] {}", file.permissons, file.name);
+                        println!("{}  {:<9}  {}", file.permissons, "[OTHER]", file.name);
                     }
                 }
             }
         }
-        Err(error) => println!("file path get error :{:?}", error),
+        Err(error) => println!("Error: failed to list directory: {error}"),
     }
 
     //let cerate dirctory
     let new_dir = Path::new("./dani");
     match create_dirctory(new_dir) {
-        Ok(()) => println!("file dirc new is create man"),
-        Err(error) => println!("dirctoyr can create {:?}", error),
+        Ok(()) => println!("\nDirectory created successfully."),
+        Err(error) => println!("\nError: failed to create directory: {error}"),
     }
     //create new file
     let new_file = Path::new("./dani/daniel.txt");
     match create_file(new_file) {
-        Ok(()) => println!("file is create succesfully man"),
-        Err(error) => println!("file create get error {:?}", error),
+        Ok(()) => println!("File created successfully."),
+        Err(error) => println!("Error: failed to create file: {error}"),
     }
 
     //let rename file
     let original = Path::new("./dani/daniel.txt");
     let renamed_to = Path::new("./dani/lap.txt");
     match file_rename(original, renamed_to) {
-        Ok(()) => println!("file is reame succesfuly"),
-        Err(err) => println!("file is not rename {:?}", err),
+        Ok(()) => println!("File renamed successfully."),
+        Err(err) => println!("Error: failed to rename file: {err}"),
     }
 
     //let remove file
     let file_delete = Path::new("./dani/lap.txt");
     match file_remove(file_delete) {
-        Ok(()) => println!("file is deleted"),
-        Err(err) => println!("file is can't delete staff {:?}", err),
+        Ok(()) => println!("File deleted successfully."),
+        Err(err) => println!("Error: failed to delete file: {err}"),
     }
 
     //let remove dir
     let delete_dir = Path::new("./daniel");
     match dir_remove(delete_dir) {
-        Ok(()) => println!("remove dir"),
-        Err(err) => println!("dirctory  can't remove {:?}", err),
+        Ok(()) => println!("Directory removed successfully."),
+        Err(err) => println!("Error: failed to remove directory: {err}"),
     }
 
     //reading file contet man
     let file_read = Path::new("./daniel/lap.txt");
 
     match reading_file(file_read) {
-        Ok(content) => println!("File content:\n{content}"),
-        Err(err) => println!("Can't read file: {err}"),
+        Ok(content) => println!("\nFile content:\n{content}"),
+        Err(err) => println!("\nError: failed to read file: {err}"),
     }
 
     //get file info man
     let file_info = Path::new("./daniel/lap.txt");
     match get_file_info(file_info) {
         Ok(data) => println!(
-            " this file data {}  size {} {} {}",
+            "\nFile information:\n  Name:        {}\n  Size:        {} bytes\n  Modified:    {} UTC\n  Permissions: {}",
             data.name, data.size, data.modified_date, data.permissons
         ),
-        Err(err) => println!("get error {:?}", err),
+        Err(err) => println!("\nError: failed to get file information: {err}"),
     }
 }
