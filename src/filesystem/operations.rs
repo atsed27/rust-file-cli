@@ -201,3 +201,20 @@ pub fn print_tree(
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+
+    #[test]
+    fn test_create_file() {
+        let temp_dir = tempdir().unwrap();
+        let file_path = temp_dir.path().join("test.txt");
+
+        let result = create_file(&file_path);
+
+        assert!(result.is_ok());
+        assert!(file_path.exists());
+    }
+}
