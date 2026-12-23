@@ -1,6 +1,7 @@
 use super::permissions;
 use super::{FileInfo, FileType};
 
+use ::std::fs::OpenOptions;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -55,4 +56,11 @@ pub fn list_directory(path: &Path) -> std::io::Result<Vec<FileInfo>> {
     }
 
     Ok(files)
+}
+
+pub fn create_file(path: &Path) -> std::io::Result<()> {
+    let file = OpenOptions::new().write(true).create_new(true).open(path)?;
+    println!("{:?}", file);
+
+    Ok(())
 }

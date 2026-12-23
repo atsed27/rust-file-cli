@@ -1,10 +1,10 @@
 use std::path::Path;
 mod filesystem;
-use filesystem::{FileType, list_directory};
+use filesystem::{FileType, create_file, list_directory};
 // use filesystem::operations::list_directory;
 // use filesystem::types::FileType;
 fn main() {
-    let path = Path::new(".");
+    let path = Path::new("./");
     println!("path {:?}", path);
 
     match list_directory(path) {
@@ -23,7 +23,6 @@ fn main() {
                             file.permissons, file.name, file.size, file.modified_date
                         );
                     }
-
                     FileType::Symlink => {
                         println!("{}  [SYMLINK] {}", file.permissons, file.name);
                     }
@@ -34,5 +33,12 @@ fn main() {
             }
         }
         Err(error) => println!("file path get error :{:?}", error),
+    }
+
+    //create new file
+    let new_file = Path::new("./daniel.txt");
+    match create_file(new_file) {
+        Ok(()) => println!("file is create succesfully man"),
+        Err(error) => println!("file create get error {:?}", error),
     }
 }
