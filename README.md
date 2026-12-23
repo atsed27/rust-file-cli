@@ -7,6 +7,7 @@ A small command-line file manager written in Rust, for learning filesystem opera
 ## Features
 
 - List a directory with permissions, type, name, size and modification time
+- Show a directory as a tree, with an optional depth limit
 - Show information about a single file or directory
 - Create files and directories
 - Rename or move files and directories
@@ -39,12 +40,13 @@ rfile list .
 ## Usage
 
 ```text
-rfile <command> <path> [new_path]
+rfile <command> <path> [new_path | depth]
 ```
 
 | Command | Description |
 | --- | --- |
 | `list <path>` | List the entries in a directory |
+| `tree <path> [depth]` | Show a directory and its subdirectories as a tree; `depth` limits how many levels are shown |
 | `info <path>` | Show name, size, modification time and permissions |
 | `read <path>` | Print a UTF-8 text file |
 | `read_pdf <path>` | Print the text of a PDF |
@@ -83,6 +85,24 @@ rw-r--r--  [FILE]     Cargo.toml                      110 bytes  2026-12-23 13:0
 rwxr-xr-x  [DIR]      src                              40 bytes  2026-12-23 13:08:08
 ```
 
+`tree` sorts entries by name and marks directories with `/` and symlinks with `@`. It includes hidden files, and shows every level unless you give a depth:
+
+```console
+$ rfile tree src 1
+src/
+├── cli/
+├── filesystem/
+└── main.rs
+```
+
+## Running the tests
+
+```bash
+cargo test
+```
+
+The unit tests cover creating files and directories. They run in temporary directories, so they don't touch your own files.
+
 ## Project structure
 
 ```text
@@ -93,7 +113,7 @@ src/
 │   └── commands.rs     # Runs each command and prints the result
 └── filesystem/
     ├── mod.rs          # Module exports
-    ├── operations.rs   # File and directory operations
+    ├── operations.rs   # File and directory operations, and their unit tests
     ├── permissions.rs  # Formats mode bits as rwxr-xr-x
     └── types.rs        # FileInfo and FileType
 ```
@@ -102,3 +122,4 @@ src/
 
 - [jiff](https://crates.io/crates/jiff) for formatting timestamps
 - [junkyard](https://crates.io/crates/junkyard) for moving files to the system trash
+- [tempfile](https://crates.io/crates/tempfile) for temporary directories in tests (development only)
