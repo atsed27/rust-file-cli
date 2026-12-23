@@ -59,8 +59,28 @@ pub fn list_directory(path: &Path) -> std::io::Result<Vec<FileInfo>> {
 }
 
 pub fn create_file(path: &Path) -> std::io::Result<()> {
-    let file = OpenOptions::new().write(true).create_new(true).open(path)?;
-    println!("{:?}", file);
+    OpenOptions::new().write(true).create_new(true).open(path)?;
 
+    Ok(())
+}
+
+pub fn create_dirctory(path: &Path) -> std::io::Result<()> {
+    fs::create_dir(path)?;
+
+    Ok(())
+}
+
+pub fn file_rename(old_path: &Path, new_path: &Path) -> std::io::Result<()> {
+    fs::rename(old_path, new_path)?;
+    Ok(())
+}
+
+pub fn file_remove(path: &Path) -> std::io::Result<()> {
+    fs::remove_file(path)?;
+    Ok(())
+}
+
+pub fn dir_remove(path: &Path) -> std::io::Result<()> {
+    fs::remove_dir(path)?;
     Ok(())
 }
