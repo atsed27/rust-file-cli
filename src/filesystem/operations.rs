@@ -217,4 +217,26 @@ mod tests {
         assert!(result.is_ok());
         assert!(file_path.exists());
     }
+    #[test]
+    fn test_create_existing_file() {
+        let temp_dir = tempdir().unwrap();
+        let file_path = temp_dir.path().join("test.txt");
+
+        create_file(&file_path).unwrap();
+
+        let result = create_file(&file_path);
+
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn test_create_directory() {
+        let temp_dir = tempdir().unwrap();
+        let dir_path = temp_dir.path().join("test_directory");
+
+        let result = create_dirctory(&dir_path);
+
+        assert!(result.is_ok());
+        assert!(dir_path.is_dir());
+    }
 }
