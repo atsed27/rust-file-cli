@@ -1,0 +1,58 @@
+use super::permissions;
+use super::{FileInfo, FileType};
+
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
+use std::path::Path;
+
+pub fn list_directory(path: &Path) -> std::io::Result<Vec<FileInfo>> {
+    let entries = fs::read_dir(path)?;
+    let mut files = Vec::new();
+    for entry in entries {
+        let entry = entry?;
+        let name = entry.file_name();
+
+        let entry_type = entry.file_type()?;
+        //get file type by match
+        let file_type = match (
+            entry_type.is_file(),
+            entry_type.is_dir(),
+            entry_type.is_symlink(),
+        ) {
+            (true, false, false) => FileType::File,
+            (false, true, false) => FileType::Directory,
+            (false, false, true) => FileType::Symlink,
+            _ => FileType::Other,
+        };
+
+        let meta_data = entry.metadata()?;
+        let size = meta_data.len();
+        let modified = meta_data.modified()?;
+        let mode = meta_data.permissions().mode();
+        let permission = mode & 0o777;
+        let permission_format = permissions::format_permissions(permission);
+
+        let timestamp =
+            jiff::Timestamp::try_from(modified).map_err(|error| std::io::Error::other(error))?;
+        let formatted = timestamp.strftime("%Y-%m-%d %H:%M:%S").to_string();
+        // let duration = match modified.duration_since(std::time::UNIX_EPOCH) {
+        //     Ok(duration) => duration.as_secs(),
+        //     Err(error) => {
+        //         eprint!("Time error {}", error);
+        //         0
+        //     }
+        // };
+
+        let file_info = FileInfo {
+            name: name.to_string_lossy().into_owned(),
+            file_type: file_type,
+            size,
+            modified_date: formatted,
+            permissons: permission_format,
+        };
+
+        files.push(file_info);
+    }
+
+    Ok(files)
+}
