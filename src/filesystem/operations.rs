@@ -146,3 +146,58 @@ pub fn get_file_info(path: &Path) -> std::io::Result<FileInfo> {
     };
     Ok(file_info)
 }
+
+pub fn print_tree(
+    path: &Path,
+    prefix: &str,
+    current_depth: usize,
+    max_depth: usize,
+) -> std::io::Result<()> {
+    // Print the root directory only once.
+    if current_depth == 0 {
+        println!("{}/", path.display());
+    }
+
+    // Stop when we reach the maximum depth.
+    if current_depth >= max_depth {
+        return Ok(());
+    }
+
+    let mut entries: Vec<_> = fs::read_dir(path)?.collect::<Result<_, _>>()?;
+
+    // Sort entries alphabetically.
+    entries.sort_by_key(|entry| entry.file_name());
+
+    for (index, entry) in entries.iter().enumerate() {
+        let is_last = index == entries.len() - 1;
+
+        let file_type = entry.file_type()?;
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+
+        let branch = if is_last { "└── " } else { "├── " };
+
+        let display_name = if file_type.is_dir() {
+            format!("{name}/")
+        } else if file_type.is_symlink() {
+            format!("{name}@")
+        } else {
+            name.to_string()
+        };
+
+        println!("{prefix}{branch}{display_name}");
+
+        // Recurse only into directories within the depth limit.
+        if file_type.is_dir() && current_depth + 1 < max_depth {
+            let child_prefix = if is_last {
+                format!("{prefix}    ")
+            } else {
+                format!("{prefix}│   ")
+            };
+
+            print_tree(&entry.path(), &child_prefix, current_depth + 1, max_depth)?;
+        }
+    }
+
+    Ok(())
+}

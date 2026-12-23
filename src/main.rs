@@ -8,7 +8,7 @@ use crate::cli::execute_command;
 fn main() {
     let mut args = env::args();
 
-    let program = args.next();
+    let _program = args.next();
     let command = match args.next() {
         Some(value) => value,
         None => {
@@ -25,7 +25,25 @@ fn main() {
     };
 
     let path = Path::new(&path);
-    let new_path = args.next();
+
+    let new_path = if command != "tree" { args.next() } else { None };
+
+    let max_depth = if command == "tree" {
+        match args.next() {
+            Some(value) => match value.parse::<usize>() {
+                Ok(depth) => depth,
+                Err(_) => {
+                    println!("Invalid depth. Please provide a valid number.");
+                    return;
+                }
+            },
+            None => usize::MAX,
+        }
+    } else {
+        usize::MAX
+    };
+
     let new_path = new_path.as_deref().map(Path::new);
-    execute_command(&command, path, new_path);
+
+    execute_command(&command, path, new_path, max_depth);
 }

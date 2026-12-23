@@ -2,10 +2,10 @@ use std::path::Path;
 
 use crate::filesystem::{
     FileType, create_dirctory, create_file, dir_remove, file_remove, file_rename, get_file_info,
-    list_directory, move_to_trash, reading_file, reading_pdf,
+    list_directory, move_to_trash, print_tree, reading_file, reading_pdf,
 };
 
-pub fn execute_command(command: &str, path: &Path, new_path: Option<&Path>) {
+pub fn execute_command(command: &str, path: &Path, new_path: Option<&Path>, max_depth: usize) {
     match command {
         "list" => {
             println!("Directory listing: {}\n", path.display());
@@ -92,6 +92,10 @@ pub fn execute_command(command: &str, path: &Path, new_path: Option<&Path>) {
         "rmdir" => match dir_remove(path) {
             Ok(()) => println!("Directory removed successfully: {}", path.display()),
             Err(error) => println!("Error: failed to remove directory: {error}"),
+        },
+        "tree" => match print_tree(path, "", 0, max_depth) {
+            Ok(()) => {}
+            Err(error) => println!("Error: failed to display tree: {error}"),
         },
         _ => println!("Unknown command: {command}"),
     }
