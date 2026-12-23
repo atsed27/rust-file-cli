@@ -202,6 +202,11 @@ pub fn print_tree(
     Ok(())
 }
 
+pub fn copy_file(source: &Path, destnetion: &Path) -> std::io::Result<()> {
+    fs::copy(source, destnetion)?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
