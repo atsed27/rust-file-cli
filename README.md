@@ -11,6 +11,7 @@ A small command-line file manager written in Rust, for learning filesystem opera
 - Show information about a single file or directory
 - Create files and directories
 - Rename or move files and directories
+- Copy files, and copy directories recursively
 - Read text files, and extract text from PDFs
 - Move files and directories to the system trash
 - Permanently delete files and empty directories
@@ -53,11 +54,17 @@ rfile <command> <path> [new_path | depth]
 | `create <path>` | Create an empty file; fails if it already exists |
 | `mkdir <path>` | Create a directory; the parent must exist |
 | `rename <path> <new_path>` | Rename or move; an existing file at `new_path` is overwritten |
+| `copy <path> <new_path>` | Copy a file; an existing file at `new_path` is overwritten |
+| `cpdir <path> <new_path>` | Copy a directory and everything in it; `new_path` is created if needed. Symlinks are copied as symlinks |
 | `trash <path>` | Move a file or directory to the system trash |
 | `delete <path>` | Permanently delete a file |
 | `rmdir <path>` | Permanently delete an empty directory |
 
 Every command needs a path, so use `rfile list .` for the current directory.
+
+Run `rfile --help`, `rfile -h` or `rfile` with no arguments to see the list of commands.
+
+`cpdir` copies the contents of `path` directly into `new_path`. If `new_path` already contains a subdirectory with the same name as one being copied, it stops with an error, and anything copied before that stays in place.
 
 ### Examples
 
@@ -70,6 +77,9 @@ File created successfully: notes/todo.txt
 
 $ rfile rename notes/todo.txt notes/done.txt
 Renamed successfully: notes/todo.txt -> notes/done.txt
+
+$ rfile copy notes/done.txt notes/backup.txt
+Copied successfully: notes/backup.txt
 
 $ rfile trash notes/done.txt
 Moved to Trash successfully: notes/done.txt
@@ -110,7 +120,8 @@ src/
 ├── main.rs             # Reads the command-line arguments
 ├── cli/
 │   ├── mod.rs          # Module exports
-│   └── commands.rs     # Runs each command and prints the result
+│   ├── commands.rs     # Runs each command and prints the result
+│   └── help.rs         # Prints the help text
 └── filesystem/
     ├── mod.rs          # Module exports
     ├── operations.rs   # File and directory operations, and their unit tests
