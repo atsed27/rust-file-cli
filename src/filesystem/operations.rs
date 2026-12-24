@@ -207,6 +207,36 @@ pub fn copy_file(source: &Path, destnetion: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+pub fn copy_dir(source: &Path, destination: &Path) -> std::io::Result<()> {
+    //if dir is not found create destintion dir
+    fs::create_dir_all(destination)?;
+    let entries = fs::read_dir(source)?;
+    for entry in entries {
+        let entry = entry?;
+        let entry_type = entry.file_type()?;
+        //println!("eache entry is {:?} {:?}", entry, entry_type);
+        let source_path = entry.path();
+        let name = entry.file_name();
+        if entry_type.is_file() {
+            //println!("path is {:?} {:?}", source_path, destination);
+            let destination_path = destination.join(name);
+            fs::copy(source_path, &destination_path)?;
+        } else if entry_type.is_dir() {
+            let destination_path = destination.join(&name);
+            //println!("des {:?} and sourpa {:?}", destination_path, source_path);
+            fs::create_dir(&destination_path)?;
+            copy_dir(&source_path, &destination_path)?;
+        } else if entry_type.is_symlink() {
+            let target = fs::read_link(&source_path)?;
+            let destination_path = destination.join(name);
+            // println!("lap{:?} {:?}", target, source_path);
+            std::os::unix::fs::symlink(target, destination_path)?;
+        }
+    }
+
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

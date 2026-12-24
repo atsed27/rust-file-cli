@@ -2,7 +2,8 @@ use std::path::Path;
 
 use crate::filesystem::{
     FileType, copy_file, create_dirctory, create_file, dir_remove, file_remove, file_rename,
-    get_file_info, list_directory, move_to_trash, print_tree, reading_file, reading_pdf,
+    get_file_info, list_directory, move_to_trash, operations::copy_dir, print_tree, reading_file,
+    reading_pdf,
 };
 
 pub fn execute_command(command: &str, path: &Path, new_path: Option<&Path>, max_depth: usize) {
@@ -104,6 +105,14 @@ pub fn execute_command(command: &str, path: &Path, new_path: Option<&Path>, max_
             },
             None => println!("Please provide a destination path for copy."),
         },
+        "cpdir" => match new_path {
+            Some(destination) => match copy_dir(path, destination) {
+                Ok(()) => println!("Copied successfully :{}", destination.display()),
+                Err(error) => println!("Error: failed to copy: {error}"),
+            },
+            None => println!("Please provide a destination path for copy"),
+        },
+
         _ => println!("Unknown command: {command}"),
     }
 }
