@@ -34,8 +34,7 @@ pub fn list_directory(path: &Path) -> std::io::Result<Vec<FileInfo>> {
         let permission = mode & 0o777;
         let permission_format = permissions::format_permissions(permission);
 
-        let timestamp =
-            jiff::Timestamp::try_from(modified).map_err(|error| std::io::Error::other(error))?;
+        let timestamp = jiff::Timestamp::try_from(modified).map_err(std::io::Error::other)?;
         let formatted = timestamp.strftime("%Y-%m-%d %H:%M:%S").to_string();
         // let duration = match modified.duration_since(std::time::UNIX_EPOCH) {
         //     Ok(duration) => duration.as_secs(),
@@ -47,7 +46,7 @@ pub fn list_directory(path: &Path) -> std::io::Result<Vec<FileInfo>> {
 
         let file_info = FileInfo {
             name: name.to_string_lossy().into_owned(),
-            file_type: file_type,
+            file_type,
             size,
             modified_date: formatted,
             permissons: permission_format,
@@ -129,8 +128,7 @@ pub fn get_file_info(path: &Path) -> std::io::Result<FileInfo> {
 
     let size = file_metadata.len();
     let modified = file_metadata.modified()?;
-    let timestamp =
-        jiff::Timestamp::try_from(modified).map_err(|error| std::io::Error::other(error))?;
+    let timestamp = jiff::Timestamp::try_from(modified).map_err(std::io::Error::other)?;
     let formatted = timestamp.strftime("%Y-%m-%d %H:%M:%S").to_string();
 
     let mode = file_metadata.permissions().mode();
@@ -138,8 +136,8 @@ pub fn get_file_info(path: &Path) -> std::io::Result<FileInfo> {
     let permission_format = permissions::format_permissions(permission);
 
     let file_info = FileInfo {
-        name: name,
-        file_type: file_type,
+        name,
+        file_type,
         size,
         modified_date: formatted,
         permissons: permission_format,
