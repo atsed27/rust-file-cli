@@ -88,7 +88,10 @@ pub fn execute_command(command: &str, path: &Path, new_path: Option<&Path>, max_
                 ),
                 Err(error) => println!("Error: failed to rename: {error}"),
             },
-            None => println!("Please provide a new path for rename."),
+            None => {
+                println!("Missing destination path for rename.");
+                println!("Usage: rfile rename <source> <destination>");
+            }
         },
         "rmdir" => match dir_remove(path) {
             Ok(()) => println!("Directory removed successfully: {}", path.display()),
@@ -103,14 +106,20 @@ pub fn execute_command(command: &str, path: &Path, new_path: Option<&Path>, max_
                 Ok(()) => println!("Copied successfully: {}", destination.display()),
                 Err(error) => println!("Error: failed to copy: {error}"),
             },
-            None => println!("Please provide a destination path for copy."),
+            None => {
+                println!("Missing destination path for copy.");
+                println!("Usage: rfile copy <source> <destination>");
+            }
         },
         "cpdir" => match new_path {
             Some(destination) => match copy_dir(path, destination) {
                 Ok(()) => println!("Copied successfully :{}", destination.display()),
                 Err(error) => println!("Error: failed to copy: {error}"),
             },
-            None => println!("Please provide a destination path for copy"),
+            None => {
+                println!("Missing destination path for cpdir.");
+                println!("Usage: rfile cpdir <source> <destination>");
+            }
         },
 
         _ => println!("Unknown command: {command}"),
